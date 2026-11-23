@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.mjs';
+---
+<Base title="Terms of Use" description={`Terms for using ${site.domain}.`} path="/terms/" crumbs={[{ name: 'Terms', path: '/terms/' }]}>
+  <div class="wrap">
+    <h1>Terms of Use</h1>
+    <p>{site.domain} is operated by MrMando.ai. By using this site you agree to these terms.</p>
+    <h2>Information on this site</h2>
+    <p>Prices and timelines on this site are general ranges from published sources, not quotes. A quote for your job comes only after we talk through the details with you.</p>
+    <h2>Requests and quotes</h2>
+    <p>Sending the form or calling is a request for contact, not a contract. Work is agreed directly between you and the provider who performs it, on the terms you both accept before work starts.</p>
+    <h2>Emergencies</h2>
+    <p>This site is not an emergency service. If someone is in danger, call 911.</p>
+    <h2>Contact</h2>
+    <p><a href="mailto:mando@mrmando.ai">mando@mrmando.ai</a></p>
+  </div>
+</Base>

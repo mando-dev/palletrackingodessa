@@ -1,0 +1,32 @@
+---
+import site from '../data/site.mjs';
+const { heading = site.formHeading } = Astro.props;
+---
+<section id="quote">
+  <h2>{heading}</h2>
+  <p>{site.formIntro} Or call <a href={`tel:${site.phoneTel}`} data-cta="call" data-location="form">{site.phoneDisplay}</a>.</p>
+  <form class="quote" action={`https://formsubmit.co/${site.leadEmail}`} method="POST">
+    <input type="hidden" name="_subject" value={`New lead: ${site.brand} (${site.domain})`} />
+    <input type="hidden" name="_next" value={`${site.url}/thanks/`} />
+    <input type="hidden" name="_template" value="table" />
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="site" value={site.domain} />
+    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label>Name <input type="text" name="name" required autocomplete="name" /></label>
+    <label>Phone <input type="tel" name="phone" required autocomplete="tel" /></label>
+    <label>City
+      <select name="city">
+        <option>{site.city}</option>
+        {site.areas.map((a) => <option>{a.name}</option>)}
+        <option>Other</option>
+      </select>
+    </label>
+    <label>{site.formSelectLabel}
+      <select name="service">
+        {site.formOptions.map((o) => <option>{o}</option>)}
+      </select>
+    </label>
+    <label>Details <textarea name="details" rows="4" placeholder={site.formPlaceholder}></textarea></label>
+    <button class="btn" type="submit">{site.formButton}</button>
+  </form>
+</section>

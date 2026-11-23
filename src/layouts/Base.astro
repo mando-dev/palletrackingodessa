@@ -1,0 +1,185 @@
+---
+import site from '../data/site.mjs';
+import guides from '../data/guides.mjs';
+import { P, abs, fitTitle, fitMeta, gaLive } from '../lib/seo.mjs';
+const { title, description, path = '/', schema = [], crumbs = [], noindex = false } = Astro.props;
+const canonical = abs(path);
+const pageTitle = fitTitle(title);
+const pageDesc = fitMeta(description);
+const bizId = abs('/#business');
+const graph = [
+  {
+    '@type': 'LocalBusiness',
+    '@id': bizId,
+    name: site.brand,
+    url: abs('/'),
+    telephone: site.phoneTel,
+    description: site.metaDescription,
+    areaServed: [site.city, ...site.areas.map((a) => a.name)].map((n) => ({ '@type': 'City', name: `${n}, ${site.stateAbbr}` })),
+  },
+  { '@type': 'WebSite', '@id': abs('/#website'), url: abs('/'), name: site.brand, publisher: { '@id': bizId } },
+  ...schema,
+];
+if (crumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path),
+    })),
+  });
+}
+const ld = { '@context': 'https://schema.org', '@graph': graph };
+---
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={site.accent} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.brand} />
+    <meta name="twitter:card" content="summary" />
+    {site.googleVerify && <meta name="google-site-verification" content={site.googleVerify} />}
+    {site.bingVerify && <meta name="msvalidate.01" content={site.bingVerify} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    {gaLive() && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4Id}`}></script>
+        <script is:inline define:vars={{ ga: site.ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', ga);
+          document.addEventListener('click', function (e) {
+            var a = e.target.closest('[data-cta="call"]');
+            if (a) gtag('event', 'click_to_call', { location: a.getAttribute('data-location') });
+          });
+          document.addEventListener('submit', function (e) {
+            if (e.target.matches('form.quote')) gtag('event', 'generate_lead');
+          });
+        </script>
+      </>
+    )}
+    <style define:vars={{ accent: site.accent, accentDark: site.accentDark }}>
+      :global(*) { box-sizing: border-box; }
+      :global(html) { -webkit-text-size-adjust: 100%; }
+      :global(body) { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1c2430; background: #fff; line-height: 1.6; font-size: 17px; }
+      :global(a) { color: var(--accentDark); }
+      :global(h1) { font-size: clamp(1.7rem, 4.2vw, 2.7rem); line-height: 1.15; margin: 0 0 .6em; }
+      :global(h2) { font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.2; margin: 1.8em 0 .5em; }
+      :global(h3) { font-size: 1.12rem; margin: 1.2em 0 .3em; }
+      :global(.wrap) { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+      :global(.btn) { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; padding: 13px 22px; border-radius: 8px; border: 0; font-size: 1rem; cursor: pointer; min-height: 48px; }
+      :global(.btn:hover) { background: var(--accentDark); }
+      :global(.btn.ghost) { background: #fff; color: var(--accentDark); border: 2px solid var(--accent); padding: 11px 20px; }
+      :global(.grid) { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); padding: 0; list-style: none; }
+      :global(.card) { border: 1px solid #dfe4ea; border-radius: 10px; padding: 18px; background: #fff; }
+      :global(.card h3) { margin-top: 0; }
+      :global(.band) { background: #f4f6f9; padding: 8px 0 34px; margin-top: 34px; }
+      :global(.hero) { background: #10202f; color: #fff; padding: 46px 0 50px; }
+      :global(.hero a:not(.btn)) { color: #fff; }
+      :global(.hero p) { font-size: 1.1rem; max-width: 46rem; color: #dbe3ec; }
+      :global(.cta-row) { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+      :global(.links) { columns: 2; padding-left: 18px; }
+      :global(.note) { border-left: 4px solid var(--accent); background: #f4f6f9; padding: 12px 16px; border-radius: 0 8px 8px 0; }
+      :global(.crumbs) { font-size: .88rem; color: #5b6878; padding: 12px 0 0; }
+      :global(.crumbs a) { color: #5b6878; }
+      :global(form.quote) { display: grid; gap: 12px; max-width: 560px; }
+      :global(form.quote label) { display: grid; gap: 4px; font-weight: 600; font-size: .95rem; }
+      :global(form.quote input), :global(form.quote select), :global(form.quote textarea) { font: inherit; padding: 11px; border: 1px solid #b9c2cd; border-radius: 7px; width: 100%; background: #fff; }
+      :global(.hp) { position: absolute; left: -9999px; }
+      header.top { border-bottom: 1px solid #e3e7ec; background: #fff; position: sticky; top: 0; z-index: 5; }
+      header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+      .logo { font-weight: 800; font-size: 1.15rem; color: #10202f; text-decoration: none; }
+      nav.main { display: flex; gap: 16px; flex-wrap: wrap; font-size: .95rem; }
+      nav.main a { color: #1c2430; text-decoration: none; }
+      nav.main a:hover { text-decoration: underline; }
+      .skip { position: absolute; left: -9999px; }
+      .skip:focus { left: 10px; top: 10px; background: #fff; padding: 8px; z-index: 10; }
+      footer { background: #10202f; color: #c9d3de; margin-top: 60px; padding: 36px 0 26px; font-size: .93rem; }
+      footer a { color: #fff; }
+      footer h3 { color: #fff; margin-top: 0; font-size: 1rem; }
+      footer ul { list-style: none; padding: 0; margin: 0; }
+      footer li { margin: 4px 0; }
+      .fgrid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+      .legal { border-top: 1px solid #2c3d4f; margin-top: 26px; padding-top: 16px; font-size: .85rem; }
+      .sticky-call { display: none; }
+      @media (max-width: 640px) {
+        .sticky-call { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--accent); color: #fff; text-align: center; font-weight: 800; padding: 15px; text-decoration: none; }
+        footer { padding-bottom: 80px; }
+        header.top .btn { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="/">{site.brand}</a>
+        <nav class="main" aria-label="Main">
+          <a href="/services/">Services</a>
+          <a href="/service-areas/">Service Areas</a>
+          <a href={P.cost}>Cost</a>
+          <a href="/guides/">Guides</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="header">Call {site.phoneDisplay}</a>
+      </div>
+    </header>
+    <main id="main">
+      {crumbs.length > 0 && (
+        <nav class="wrap crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          {crumbs.map((c, i) => (
+            <> &rsaquo; {i === crumbs.length - 1 ? <span>{c.name}</span> : <a href={c.path}>{c.name}</a>}</>
+          ))}
+        </nav>
+      )}
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="fgrid">
+          <div>
+            <h3>{site.brand}</h3>
+            <p>{site.footerTagline}</p>
+            <p><a href={`tel:${site.phoneTel}`} data-cta="call" data-location="footer">{site.phoneDisplay}</a></p>
+          </div>
+          <div>
+            <h3>Services</h3>
+            <ul>{site.services.map((s) => <li><a href={P.service(s)}>{s.name}</a></li>)}</ul>
+          </div>
+          <div>
+            <h3>Service Areas</h3>
+            <ul>{site.areas.map((a) => <li><a href={P.area(a)}>{a.name}, {site.stateAbbr}</a></li>)}</ul>
+          </div>
+          <div>
+            <h3>Resources</h3>
+            <ul>
+              <li><a href={P.cost}>{site.costNav}</a></li>
+              <li><a href="/guides/">Guides</a></li>
+              {guides.slice(0, 3).map((g) => <li><a href={P.guide(g)}>{g.short}</a></li>)}
+              <li><a href="/faq/">FAQ</a></li>
+              <li><a href="/contact/">Contact &amp; Quote</a></li>
+              <li><a href="/about/">About</a></li>
+              <li><a href="/privacy/">Privacy</a></li>
+              <li><a href="/terms/">Terms</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="legal">{site.disclosure}<br />&copy; {site.contentDate.slice(0, 4)} {site.brand}. Serving {site.city}, {site.stateAbbr} and {site.region}.</p>
+      </div>
+    </footer>
+    <a class="sticky-call" href={`tel:${site.phoneTel}`} data-cta="call" data-location="sticky">Call {site.phoneDisplay}</a>
+  </body>
+</html>

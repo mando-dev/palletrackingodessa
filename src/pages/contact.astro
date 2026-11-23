@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import site from '../data/site.mjs';
+---
+<Base title={`Contact ${site.brand}`} description={`Call ${site.phoneDisplay} or send the form to reach ${site.brand} about ${site.niche} in ${site.city} and ${site.region}.`} path="/contact/" crumbs={[{ name: 'Contact', path: '/contact/' }]}>
+  <div class="wrap">
+    <h1>Contact {site.brand}</h1>
+    <p>The fastest way to reach us is by phone: <a href={`tel:${site.phoneTel}`} data-cta="call" data-location="mid"><strong>{site.phoneDisplay}</strong></a>.</p>
+    <p>{site.contactNote}</p>
+    <QuoteForm />
+  </div>
+</Base>

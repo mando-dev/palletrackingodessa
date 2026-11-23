@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.mjs';
+import { faqNode } from '../lib/seo.mjs';
+---
+<Base title={`${site.nicheTitle} FAQ for ${site.city}, ${site.stateAbbr}`} description={`Straight answers about ${site.niche} in ${site.city}, ${site.stateAbbr}: cost, timing, and what to expect.`} path="/faq/" schema={[faqNode(site.faqs)]} crumbs={[{ name: 'FAQ', path: '/faq/' }]}>
+  <div class="wrap">
+    <h1>{site.nicheTitle} Questions, Answered</h1>
+    {site.faqs.map((f) => (<><h2>{f.q}</h2><p>{f.a}</p></>))}
+    <div class="cta-row">
+      <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="bottom">Call {site.phoneDisplay}</a>
+      <a class="btn ghost" href="/contact/">{site.formButton}</a>
+    </div>
+  </div>
+</Base>

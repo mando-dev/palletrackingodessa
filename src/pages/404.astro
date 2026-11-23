@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.mjs';
+import { P } from '../lib/seo.mjs';
+---
+<Base title="Page not found" description={`That page does not exist on ${site.domain}.`} path="/404/" noindex={true}>
+  <div class="wrap">
+    <h1>That page isn't here</h1>
+    <p>Try one of these, or call <a href={`tel:${site.phoneTel}`} data-cta="call" data-location="mid">{site.phoneDisplay}</a>.</p>
+    <ul>
+      <li><a href="/">{site.nicheTitle} in {site.city}, {site.stateAbbr}</a></li>
+      <li><a href="/services/">Services</a></li>
+      <li><a href="/service-areas/">Service areas</a></li>
+      <li><a href={P.cost}>{site.costNav}</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+  </div>
+</Base>

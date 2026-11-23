@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.mjs';
+import guides from '../../data/guides.mjs';
+import { P } from '../../lib/seo.mjs';
+---
+<Base title={`${site.nicheTitle} Guides for ${site.city}, ${site.stateAbbr}`} description={`Plain-language ${site.niche} guides for ${site.city} and ${site.region}: cost, what to expect, and what to ask before you call.`} path="/guides/" crumbs={[{ name: 'Guides', path: '/guides/' }]}>
+  <div class="wrap">
+    <h1>{site.nicheTitle} Guides</h1>
+    <p>{site.guidesIntro}</p>
+    <ul class="grid">
+      {guides.map((g) => (
+        <li class="card">
+          <h3><a href={P.guide(g)}>{g.h1}</a></h3>
+          <p>{g.desc}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import site from '../../data/site.mjs';
+import guides from '../../data/guides.mjs';
+import { P, abs, faqNode } from '../../lib/seo.mjs';
+export function getStaticPaths() {
+  return guides.map((g) => ({ params: { guide: g.slug }, props: { g } }));
+}
+const { g } = Astro.props;
+const schema = [
+  {
+    '@type': 'Article',
+    headline: g.h1,
+    description: g.desc,
+    datePublished: site.contentDate,
+    dateModified: site.contentDate,
+    author: { '@id': abs('/#business') },
+    publisher: { '@id': abs('/#business') },
+    mainEntityOfPage: abs(P.guide(g)),
+  },
+];
+if (g.faqs && g.faqs.length) schema.push(faqNode(g.faqs));
+const linked = site.services.filter((s) => (g.services || []).includes(s.slug));
+---
+<Base title={g.title} description={g.desc} path={P.guide(g)} schema={schema} crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.short, path: P.guide(g) }]}>
+  <div class="wrap">
+    <h1>{g.h1}</h1>
+    {g.intro.map((p) => <p>{p}</p>)}
+    {g.sections.map((sec) => (
+      <>
+        <h2>{sec.h}</h2>
+        {sec.p && sec.p.map((p) => <p>{p}</p>)}
+        {sec.list && <ul>{sec.list.map((li) => <li>{li}</li>)}</ul>}
+      </>
+    ))}
+    {site.notice && <p class="note">{site.notice}</p>}
+    {g.faqs && g.faqs.length > 0 && (
+      <>
+        <h2>Quick answers</h2>
+        {g.faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+      </>
+    )}
+    {linked.length > 0 && (
+      <>
+        <h2>Related services in {site.city}</h2>
+        <ul>{linked.map((s) => <li><a href={P.service(s)}>{s.name} in {site.city}, {site.stateAbbr}</a></li>)}</ul>
+      </>
+    )}
+    <p><a href={P.cost}>{site.costNav} in {site.city}</a> &middot; <a href="/guides/">All guides</a></p>
+  </div>
+  <div class="band"><div class="wrap"><QuoteForm /></div></div>
+</Base>

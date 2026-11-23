@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.mjs';
+import { P } from '../../lib/seo.mjs';
+---
+<Base title={`${site.nicheTitle} Services in ${site.city}, ${site.stateAbbr}`} description={`Every ${site.niche} service we offer in ${site.city} and ${site.region}. Call ${site.phoneDisplay}.`} path="/services/" crumbs={[{ name: 'Services', path: '/services/' }]}>
+  <div class="wrap">
+    <h1>{site.nicheTitle} Services in {site.city}, {site.stateAbbr}</h1>
+    <p>{site.servicesIntro}</p>
+    <ul class="grid">
+      {site.services.map((s) => (
+        <li class="card">
+          <h3><a href={P.service(s)}>{s.name}</a></h3>
+          <p>{s.short}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="cta-row">
+      <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="mid">Call {site.phoneDisplay}</a>
+      <a class="btn ghost" href="/contact/">{site.formButton}</a>
+    </div>
+  </div>
+</Base>

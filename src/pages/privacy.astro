@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.mjs';
+---
+<Base title="Privacy Policy" description={`How ${site.brand} handles the information you send through ${site.domain}.`} path="/privacy/" crumbs={[{ name: 'Privacy', path: '/privacy/' }]}>
+  <div class="wrap">
+    <h1>Privacy Policy</h1>
+    <p>This policy covers {site.domain}. The website is operated by MrMando.ai. Questions: <a href="mailto:mando@mrmando.ai">mando@mrmando.ai</a>.</p>
+    <h2>What we collect</h2>
+    <p>When you send the quote form we receive what you type into it: your name, phone number, city, the service you need, and any details you add. When you call, we receive your phone number.</p>
+    <h2>How we use it</h2>
+    <p>We use it to answer your request and to arrange the work. That can mean sharing your request with the local service provider who will do the job. We do not sell your information to marketing lists.</p>
+    <h2>Form delivery</h2>
+    <p>The form is delivered by email through FormSubmit, a third-party form service, which processes the submission in order to deliver it.</p>
+    <h2>Cookies and analytics</h2>
+    <p>This site does not set advertising cookies. If analytics are added later, this page will be updated to say so.</p>
+    <h2>Your choices</h2>
+    <p>Email <a href="mailto:mando@mrmando.ai">mando@mrmando.ai</a> to ask what we hold about you or to have it deleted.</p>
+  </div>
+</Base>

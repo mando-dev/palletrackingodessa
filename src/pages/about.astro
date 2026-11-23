@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.mjs';
+---
+<Base title={`About ${site.brand}`} description={`Who ${site.brand} is and how we handle ${site.niche} requests in ${site.city} and ${site.region}.`} path="/about/" crumbs={[{ name: 'About', path: '/about/' }]}>
+  <div class="wrap">
+    <h1>About {site.brand}</h1>
+    {site.about.map((p) => <p>{p}</p>)}
+    <p>{site.disclosure}</p>
+    <div class="cta-row">
+      <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="bottom">Call {site.phoneDisplay}</a>
+      <a class="btn ghost" href="/contact/">{site.formButton}</a>
+    </div>
+  </div>
+</Base>

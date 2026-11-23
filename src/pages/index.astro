@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import site from '../data/site.mjs';
+import guides from '../data/guides.mjs';
+import { P, faqNode } from '../lib/seo.mjs';
+const faqs = site.faqs.slice(0, 5);
+---
+<Base title={site.homeTitle} description={site.metaDescription} path="/" schema={[faqNode(faqs)]}>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{site.headline}</h1>
+      <p>{site.sub}</p>
+      <div class="cta-row">
+        <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="hero">Call {site.phoneDisplay}</a>
+        <a class="btn ghost" href="#quote">{site.formButton}</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <h2>{site.introHeading}</h2>
+    {site.intro.map((p) => <p>{p}</p>)}
+    {site.notice && <p class="note">{site.notice}</p>}
+
+    <h2>{site.servicesHeading}</h2>
+    <ul class="grid">
+      {site.services.map((s) => (
+        <li class="card">
+          <h3><a href={P.service(s)}>{s.name}</a></h3>
+          <p>{s.short}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h2>{site.audienceHeading}</h2>
+    <ul>{site.audiences.map((a) => <li>{a}</li>)}</ul>
+
+    <h2>How it works</h2>
+    <ol>{site.steps.map((s) => <li>{s}</li>)}</ol>
+
+    <h2>{site.readyHeading}</h2>
+    <ul>{site.ready.map((r) => <li>{r}</li>)}</ul>
+
+    <h2>{site.cost.heading}</h2>
+    <p>{site.cost.summary} <a href={P.cost}>See the full cost breakdown</a>.</p>
+  </div>
+
+  <div class="band">
+    <div class="wrap"><QuoteForm /></div>
+  </div>
+
+  <div class="wrap">
+    <h2>{site.areasHeading}</h2>
+    <p>{site.areasIntro}</p>
+    <ul class="links">
+      {site.areas.map((a) => <li><a href={P.area(a)}>{site.nicheTitle} in {a.name}, {site.stateAbbr}</a></li>)}
+    </ul>
+
+    <h2>{site.guidesHeading}</h2>
+    <ul class="grid">
+      {guides.map((g) => (
+        <li class="card">
+          <h3><a href={P.guide(g)}>{g.h1}</a></h3>
+          <p>{g.desc}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h2>{site.faqHeading}</h2>
+    {faqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+    <p><a href="/faq/">More questions and answers</a></p>
+
+    <h2>{site.closingHeading}</h2>
+    <p>{site.closing}</p>
+    <div class="cta-row">
+      <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="bottom">Call {site.phoneDisplay}</a>
+      <a class="btn ghost" href="/contact/">{site.formButton}</a>
+    </div>
+  </div>
+</Base>

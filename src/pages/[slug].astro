@@ -1,0 +1,120 @@
+---
+// One flat route for every money page: service pages, city pages and the cost page.
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import site from '../data/site.mjs';
+import guides from '../data/guides.mjs';
+import areaFaqs from '../data/area-faqs.mjs';
+import { P, abs, faqNode } from '../lib/seo.mjs';
+
+export function getStaticPaths() {
+  return [
+    ...site.services.map((s) => ({ params: { slug: s.slug }, props: { kind: 'service', s } })),
+    ...site.areas.map((a) => ({ params: { slug: `${site.areaPrefix}-${a.slug}` }, props: { kind: 'area', a } })),
+    { params: { slug: site.costSlug }, props: { kind: 'cost' } },
+  ];
+}
+const { kind, s, a } = Astro.props;
+const place = `${site.city}, ${site.stateAbbr}`;
+const bizId = abs('/#business');
+const c = site.cost;
+const localFaqs = kind === 'area' ? (areaFaqs[a.slug] || []) : [];
+const relatedGuides = kind === 'service' ? guides.filter((g) => (g.services || []).includes(s.slug)) : [];
+---
+{kind === 'service' && (
+  <Base
+    title={`${s.name} in ${place}`}
+    description={`${s.short} Serving ${site.city} and ${site.region}. Call ${site.phoneDisplay}.`}
+    path={P.service(s)}
+    crumbs={[{ name: 'Services', path: '/services/' }, { name: s.name, path: P.service(s) }]}
+    schema={[{ '@type': 'Service', name: `${s.name} in ${place}`, serviceType: s.name, provider: { '@id': bizId }, areaServed: place }]}
+  >
+    <section class="hero">
+      <div class="wrap">
+        <h1>{s.name} in {place}</h1>
+        <p>{s.short}</p>
+        <div class="cta-row">
+          <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="hero">Call {site.phoneDisplay}</a>
+          <a class="btn ghost" href="#quote">{site.formButton}</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      {s.body.map((p) => <p>{p}</p>)}
+      {s.bullets && (<><h2>What this covers</h2><ul>{s.bullets.map((b) => <li>{b}</li>)}</ul></>)}
+      {site.notice && <p class="note">{site.notice}</p>}
+      <h2>What it costs</h2>
+      <p>{c.summary} <a href={P.cost}>{site.costNav} in {site.city}</a>.</p>
+      <h2>Where we do this work</h2>
+      <p>{site.areasIntro}</p>
+      <ul class="links">{site.areas.map((x) => <li><a href={P.area(x)}>{site.nicheTitle} in {x.name}, {site.stateAbbr}</a></li>)}</ul>
+      {relatedGuides.length > 0 && (
+        <>
+          <h2>Read before you call</h2>
+          <ul>{relatedGuides.map((g) => <li><a href={P.guide(g)}>{g.h1}</a></li>)}</ul>
+        </>
+      )}
+    </div>
+    <div class="band"><div class="wrap"><QuoteForm /></div></div>
+    <div class="wrap">
+      <h2>Related services</h2>
+      <ul class="links">{site.services.filter((o) => o.slug !== s.slug).map((o) => <li><a href={P.service(o)}>{o.name}</a></li>)}</ul>
+    </div>
+  </Base>
+)}
+
+{kind === 'area' && (
+  <Base
+    title={`${site.nicheTitle} in ${a.name}, ${site.stateAbbr}`}
+    description={`${site.nicheTitle} in ${a.name}, ${site.stateAbbr}. ${a.note} Call ${site.phoneDisplay}.`}
+    path={P.area(a)}
+    crumbs={[{ name: 'Service Areas', path: '/service-areas/' }, { name: `${a.name}, ${site.stateAbbr}`, path: P.area(a) }]}
+    schema={localFaqs.length ? [faqNode(localFaqs)] : []}
+  >
+    <section class="hero">
+      <div class="wrap">
+        <h1>{site.nicheTitle} in {a.name}, {site.stateAbbr}</h1>
+        <p>{a.note}</p>
+        <div class="cta-row">
+          <a class="btn" href={`tel:${site.phoneTel}`} data-cta="call" data-location="hero">Call {site.phoneDisplay}</a>
+          <a class="btn ghost" href="#quote">{site.formButton}</a>
+        </div>
+      </div>
+    </section>
+    <div class="wrap">
+      {a.body.map((p) => <p>{p}</p>)}
+      <h2>{site.nicheTitle} services available in {a.name}</h2>
+      <ul class="links">{site.services.map((x) => <li><a href={P.service(x)}>{x.name}</a></li>)}</ul>
+      {localFaqs.length > 0 && (
+        <>
+          <h2>{a.name} questions</h2>
+          {localFaqs.map((f) => (<><h3>{f.q}</h3><p>{f.a}</p></>))}
+        </>
+      )}
+      {site.notice && <p class="note">{site.notice}</p>}
+    </div>
+    <div class="band"><div class="wrap"><QuoteForm heading={`${site.formHeading} in ${a.name}`} /></div></div>
+    <div class="wrap">
+      <h2>Nearby areas</h2>
+      <ul class="links">
+        <li><a href="/">{site.nicheTitle} in {site.city}, {site.stateAbbr}</a></li>
+        {site.areas.filter((o) => o.slug !== a.slug).map((o) => <li><a href={P.area(o)}>{site.nicheTitle} in {o.name}, {site.stateAbbr}</a></li>)}
+      </ul>
+    </div>
+  </Base>
+)}
+
+{kind === 'cost' && (
+  <Base title={c.title} description={c.summary} path={P.cost} crumbs={[{ name: site.costNav, path: P.cost }]}>
+    <div class="wrap">
+      <h1>{c.title}</h1>
+      {c.body.map((p) => <p>{p}</p>)}
+      <h2>What moves the price</h2>
+      <ul>{c.factors.map((f) => <li>{f}</li>)}</ul>
+      <h2>Sources</h2>
+      <p>The ranges above are published national estimates, not quotes. Local quotes vary with the job.</p>
+      <ul>{c.sources.map((x) => <li><a href={x.url} rel="nofollow noopener">{x.name}</a></li>)}</ul>
+    </div>
+    <div class="band"><div class="wrap"><QuoteForm /></div></div>
+  </Base>
+)}

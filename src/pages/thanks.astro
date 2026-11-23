@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.mjs';
+---
+<Base title="Thanks" description="Your request was sent." path="/thanks/" noindex={true}>
+  <div class="wrap">
+    <h1>Thanks, we got your request</h1>
+    <p>We'll call you back at the number you gave. If it can't wait, call <a href={`tel:${site.phoneTel}`}>{site.phoneDisplay}</a>.</p>
+    <p><a href="/">Back to the homepage</a></p>
+  </div>
+</Base>

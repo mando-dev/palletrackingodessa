@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.mjs';
+import { P } from '../../lib/seo.mjs';
+---
+<Base title={`${site.nicheTitle} Service Areas near ${site.city}, ${site.stateAbbr}`} description={`Where ${site.brand} works: ${site.city}, ${site.areas.map((a) => a.name).join(', ')}. Call ${site.phoneDisplay}.`} path="/service-areas/" crumbs={[{ name: 'Service Areas', path: '/service-areas/' }]}>
+  <div class="wrap">
+    <h1>{site.nicheTitle} Service Areas</h1>
+    <p>{site.areasIntro}</p>
+    <ul class="grid">
+      <li class="card">
+        <h3><a href="/">{site.city}, {site.stateAbbr}</a></h3>
+        <p>{site.cityNote}</p>
+      </li>
+      {site.areas.map((a) => (
+        <li class="card">
+          <h3><a href={P.area(a)}>{a.name}, {site.stateAbbr}</a></h3>
+          <p>{a.note}</p>
+        </li>
+      ))}
+    </ul>
+    <p>Not on the list? Call <a href={`tel:${site.phoneTel}`} data-cta="call" data-location="mid">{site.phoneDisplay}</a> and ask. If we can't get to you, we'll say so.</p>
+  </div>
+</Base>
