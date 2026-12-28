@@ -1,0 +1,10 @@
+# Cloudflare Pages redirects (same as vercel.json)
+/sitemap.xml /sitemap-index.xml 301
+/service-areas/odessa-tx/ / 301
+/service-areas/odessa-tx / 301
+/service-areas/:slug/ /pallet-racking-:slug/ 301
+/service-areas/:slug /pallet-racking-:slug/ 301
+/services/:slug/ /:slug/ 301
+/services/:slug /:slug/ 301
+/cost/ /pallet-racking-cost/ 301
+/cost /pallet-racking-cost/ 301
